@@ -1,0 +1,10 @@
+// Cloudflare Workers (static assets) config — deploys dist/ as a static SPA.
+// Deploy: npm run build && npx wrangler deploy
+{
+  "name": "opening-trainer",
+  "compatibility_date": "2026-08-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

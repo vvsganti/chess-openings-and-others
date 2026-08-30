@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "validate": "node tools/validate-presets.mjs",
     "smoke": "node tools/smoke.mjs",
-    "test": "npm run validate && npm run build && npm run smoke"
+    "test": "npm run validate && npm run build && npm run smoke",
+    "deploy": "npm run build && npx wrangler deploy"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.3",

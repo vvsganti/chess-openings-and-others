@@ -72,6 +72,20 @@ interfaces between them.
 Move-tree node ids are deterministic (derived from the SAN path), so progress keys
 stay stable across reloads and preset updates.
 
+## Deploying
+
+The app is a fully static bundle, deployed to Cloudflare Workers (static assets)
+via `wrangler.jsonc`:
+
+```bash
+npm run deploy           # build + npx wrangler deploy (needs CLOUDFLARE_API_TOKEN)
+```
+
+Pushes to the deploy branches also trigger `.github/workflows/deploy.yml`, which
+builds and deploys automatically once two repository secrets are set:
+`CLOUDFLARE_API_TOKEN` (API token with the *Edit Cloudflare Workers* template)
+and `CLOUDFLARE_ACCOUNT_ID`.
+
 ## Tests
 
 ```bash
