@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Opening Trainer</title>
+<meta name="description" content="Drill chess opening repertoires move by move against a book opponent.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#9822;</text></svg>">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand__mark" aria-hidden="true">&#9822;</span>
+    <span class="brand__name">Opening Trainer</span>
+  </div>
+
+  <nav class="modes" role="tablist" aria-label="Mode">
+    <button class="mode is-active" role="tab" aria-selected="true" data-mode="train" id="modeTrain">Train</button>
+    <button class="mode" role="tab" aria-selected="false" data-mode="explore" id="modeExplore">Explore</button>
+  </nav>
+
+  <div class="topbar__actions">
+    <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.4V13.6a5.6 5.6 0 0 1 0-11.2Z"/><path d="M8 2.4a5.6 5.6 0 0 1 0 11.2V2.4Z" opacity=".35"/></svg></button>
+    <button class="icon-btn" id="helpBtn" title="Keyboard shortcuts" aria-label="Keyboard shortcuts">?</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ---------------------------- repertoire --------------------------- -->
+  <aside class="panel panel--repertoire" aria-label="Repertoire">
+    <div class="panel__head">
+      <h2 class="panel__title">Repertoire</h2>
+      <span class="panel__count" id="repertoireCount"></span>
+    </div>
+
+    <div class="search">
+      <input type="search" id="openingSearch" placeholder="Search openings, variations, ECO…" autocomplete="off" aria-label="Search openings">
+    </div>
+
+    <div class="filters" role="group" aria-label="Filter by colour">
+      <button class="chip is-active" data-filter="all">All</button>
+      <button class="chip" data-filter="w">For White</button>
+      <button class="chip" data-filter="b">For Black</button>
+    </div>
+
+    <div class="opening-list" id="openingList" role="tree" aria-label="Openings"></div>
+  </aside>
+
+  <!-- ------------------------------ board ------------------------------ -->
+  <section class="stage">
+    <div class="player player--top">
+      <span class="player__disc" id="topDisc"></span>
+      <span class="player__name" id="topName">Black</span>
+      <span class="player__tag" id="topTag"></span>
+    </div>
+
+    <div class="board-wrap">
+      <div id="board" data-orientation="w"></div>
+    </div>
+
+    <div class="player player--bottom">
+      <span class="player__disc player__disc--light" id="bottomDisc"></span>
+      <span class="player__name" id="bottomName">White</span>
+      <span class="player__tag" id="bottomTag"></span>
+    </div>
+
+    <div class="controls" id="controls">
+      <button class="btn" id="hintBtn"><span class="btn__key">H</span>Hint</button>
+      <button class="btn" id="backBtn"><span class="btn__key">&#8592;</span>Back</button>
+      <button class="btn" id="restartBtn"><span class="btn__key">R</span>Restart</button>
+      <button class="btn btn--primary" id="nextBtn"><span class="btn__key">N</span>Next line</button>
+      <button class="btn btn--ghost" id="flipBtn"><span class="btn__key">F</span>Flip</button>
+    </div>
+  </section>
+
+  <!-- ----------------------------- session ----------------------------- -->
+  <aside class="panel panel--session" aria-label="Session">
+
+    <div class="status" id="status" data-state="idle">
+      <div class="status__row">
+        <span class="status__dot"></span>
+        <h2 class="status__title" id="statusTitle">Pick an opening</h2>
+      </div>
+      <p class="status__detail" id="statusDetail">Choose a variation on the left to start drilling.</p>
+      <div class="progress" aria-hidden="true"><div class="progress__bar" id="progressBar"></div></div>
+    </div>
+
+    <div class="line-card" id="lineCard" hidden>
+      <div class="line-card__head">
+        <h3 class="line-card__name" id="lineName"></h3>
+        <span class="badge" id="lineEco"></span>
+      </div>
+      <p class="line-card__idea" id="lineIdea"></p>
+      <div class="side-switch" role="group" aria-label="Play as">
+        <span class="side-switch__label">Play as</span>
+        <button class="chip is-active" id="sideWhite" data-side="w">White</button>
+        <button class="chip" id="sideBlack" data-side="b">Black</button>
+      </div>
+      <div class="side-switch" role="group" aria-label="Opponent replies">
+        <span class="side-switch__label">Opponent</span>
+        <button class="chip is-active" id="oppMain" data-style="main">Main line</button>
+        <button class="chip" id="oppRandom" data-style="random">Mix it up</button>
+      </div>
+    </div>
+
+    <div class="moves">
+      <div class="panel__head">
+        <h3 class="panel__title">Moves</h3>
+        <button class="link-btn" id="copyPgnBtn">Copy</button>
+      </div>
+      <ol class="move-list" id="moveList"></ol>
+    </div>
+
+    <div class="book" id="bookPanel" hidden>
+      <div class="panel__head"><h3 class="panel__title">Book continuations</h3></div>
+      <ul class="book-list" id="bookList"></ul>
+      <p class="book__empty" id="bookEmpty" hidden>Out of book — no repertoire line reaches this position.</p>
+    </div>
+
+    <div class="stats" id="statsPanel">
+      <div class="stat">
+        <span class="stat__value" id="statAccuracy">—</span>
+        <span class="stat__label">Accuracy</span>
+      </div>
+      <div class="stat">
+        <span class="stat__value" id="statStreak">0</span>
+        <span class="stat__label">Streak</span>
+      </div>
+      <div class="stat">
+        <span class="stat__value" id="statLines">0</span>
+        <span class="stat__label">Lines done</span>
+      </div>
+      <button class="link-btn stats__reset" id="resetStatsBtn">Reset stats</button>
+    </div>
+
+  </aside>
+</main>
+
+<div class="sheet" id="helpSheet" hidden>
+  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">How it works</h2>
+    <p>Pick an opening or a single variation. The trainer plays the other side from the
+       book and you have to find the repertoire move — drag a piece or click from-square
+       then to-square. Wrong guesses are taken back so you can try again.</p>
+    <p><strong>Explore</strong> mode is a free board: play any legal move and the panel
+       shows every repertoire line that reaches the position.</p>
+    <h3>Shortcuts</h3>
+    <ul class="shortcuts">
+      <li><kbd>H</kbd> Hint (press again for more)</li>
+      <li><kbd>N</kbd> Next line</li>
+      <li><kbd>R</kbd> Restart the line</li>
+      <li><kbd>F</kbd> Flip the board</li>
+      <li><kbd>&#8592;</kbd> <kbd>&#8594;</kbd> Step through the moves</li>
+      <li><kbd>Esc</kbd> Close this</li>
+    </ul>
+    <button class="btn btn--primary" id="helpCloseBtn">Got it</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="src/chess.js"></script>
+<script src="src/openings.js"></script>
+<script src="src/book.js"></script>
+<script src="src/board.js"></script>
+<script src="src/trainer.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
