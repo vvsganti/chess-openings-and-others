@@ -1,0 +1,14 @@
+{
+  "name": "opening-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Drill chess opening repertoires move by move against a book opponent.",
+  "scripts": {
+    "test": "npm run test:perft && npm run test:book && npm run test:trainer && npm run test:ui",
+    "test:perft": "node tools/perft.cjs",
+    "test:book": "node tools/validate-openings.cjs",
+    "test:trainer": "node tools/test-trainer.cjs",
+    "test:ui": "node tools/ui-test.mjs",
+    "start": "http-server -p 8080 -c-1 ."
+  }
+}

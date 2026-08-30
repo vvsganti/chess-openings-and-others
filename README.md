@@ -1,100 +1,87 @@
 # Opening Trainer
 
-A chess opening trainer that runs entirely in the browser. Pick a variation,
-and the trainer plays the other side from its book while you have to find the
-repertoire move. No build step, no dependencies, no server — open
-`index.html` and it works.
+A web app for **memorizing chess openings** — drill built-in master lines or build
+your own repertoire move by move, and the app quizzes you on it like flashcards.
 
-![Train mode](docs/screenshot.png)
+Built with React 18 + TypeScript (Vite), `chess.js`, `react-chessboard`, Zustand and
+Tailwind CSS v4, in a dark glassmorphic theme. Everything runs client-side; your
+repertoires and progress persist in LocalStorage.
 
 ## Running it
 
-```
-open index.html          # or: npm start  →  http://localhost:8080
+```bash
+npm install
+npm run dev        # dev server
+npm run build      # type-checks then bundles to dist/
+npm run preview    # serve the production build on :4173
 ```
 
 ## What it does
 
-**Train** — Choose a whole opening or a single variation, and which colour to
-play it as. The book replies for the other side; you play your moves by
-dragging a piece or clicking from-square then to-square. A move that isn't in
-the line is shown on the board for a moment, then taken back so you can try
-again. `H` gives progressively stronger hints — the piece, then its square,
-then the move itself.
+**Library** — the home screen. Six preset openings ship out of the box (Ruy Lopez,
+Italian Game and Queen's Gambit Declined for White; Sicilian Najdorf, French and
+King's Indian for Black — 28 annotated variations total), alongside your own
+repertoires. Every opening card shows its variations, your mastery, and per-line
+practice buttons.
 
-Picking a whole opening mixes the book's replies so you meet a different
-variation each run; picking one variation drills that line exactly. Either
-choice can be flipped to the other colour.
+**Practice** — pick a variation and the app plays the opponent's side automatically.
+You must find the repertoire move from memory:
 
-**Explore** — A free board. Play anything legal and the panel lists every
-repertoire line that reaches the position, with the book continuations and how
-many lines run through each. Step back and forth through the moves with the
-arrow keys.
+- correct → move/capture/check sound, green flash, the line advances;
+- wrong → error sound, red flash + shake, the board resets one turn so you can retry;
+- stuck → the hint button first highlights the piece to move, then reveals the move.
 
-Accuracy, streak and completed lines persist in `localStorage`.
+A progress bar tracks your moves through the line, teaching notes appear as you pass
+annotated moves, and finishing a line earns you a confetti celebration. Accuracy,
+streaks and completions persist between sessions.
 
-### Shortcuts
+**Builder** — "Create New Line" opens the repertoire builder: name the opening, pick
+your color, and simply play moves on the board — SAN is recorded automatically into a
+full move tree (shared prefixes merge, so one opening can hold many variations).
+Attach a note to any move, then save. Presets can be customized too: editing one
+clones it into your own copy.
+
+### Shortcuts (practice)
 
 | Key | Action |
 | --- | --- |
-| `H` | Hint (press again for more) |
+| `H` | Hint (press again to reveal the move) |
 | `N` | Next line |
 | `R` | Restart the line |
 | `F` | Flip the board |
-| `←` `→` | Step through the moves |
+| `←` `→` | Step through the played moves |
+| `Esc` | Back to the library |
 
-## The repertoire
+## Architecture
 
-25 openings, 77 variations, from 1.e4 e5 through the Sicilian, French,
-Caro-Kann, the Indian defences, the Queen's Gambit and the flank openings.
-Every line carries an ECO code and a note on the idea behind it.
+Chess logic, persistence and UI are strictly separated; `CONTRACTS.md` documents the
+interfaces between them.
 
-Lines live in `src/openings.js` as plain SAN, so adding one is a matter of
-appending to the list:
+| Layer | Files | Responsibility |
+| --- | --- | --- |
+| Types | `src/types/` | `Opening`, `Variation`, `MoveNode`, `UserProgress` |
+| Chess logic | `src/lib/chess.ts`, `src/lib/tree.ts` | chess.js helpers; immutable move-tree ops (variations are derived from the tree) |
+| Feedback | `src/lib/moveSoundHandler.ts`, `src/lib/celebrate.ts` | Web-Audio-synthesized sounds, confetti |
+| Data | `src/data/presets.ts` | the built-in library (engine-validated SAN) |
+| Persistence | `src/storage/` | `RepertoireStorage` interface + LocalStorage impl — swap in Supabase/Prisma later without touching the app |
+| State | `src/store/useAppStore.ts` | one Zustand store: library, builder, practice engine, progress |
+| UI | `src/components/`, `src/App.tsx` | `ChessBoardWrapper`, `OpeningLibrary`, `RepertoireBuilder`, `PracticeMode`, move list, dialogs |
 
-```js
-{
-  name: 'Smith-Morra Gambit',
-  eco: 'B21',
-  moves: ['e4', 'c5', 'd4', 'cxd4', 'c3', 'dxc3', 'Nxc3', 'Nc6'],
-  idea: 'A pawn for a lead in development and the open c- and d-files.'
-}
-```
-
-`npm run test:book` replays every line through the engine and reports any
-illegal move — and any move whose SAN isn't written the way the engine would
-write it, so disambiguation and check marks stay canonical.
-
-## How it fits together
-
-| File | Responsibility |
-| --- | --- |
-| `src/chess.js` | Rules engine: legal moves, SAN, FEN, checkmate and draw detection |
-| `src/openings.js` | The repertoire |
-| `src/book.js` | Builds a position-keyed index of the book |
-| `src/board.js` | Board rendering, drag-and-drop, promotion picker |
-| `src/trainer.js` | Drill state: what's expected, what's a mistake, hints, take-backs |
-| `src/app.js` | Wires the three panels together |
-
-The book is keyed by position rather than by move sequence, so transpositions
-are handled for free: reach the Philidor's Lion setup via a Pirc move order
-and the trainer still knows where you are.
-
-Everything loads as plain `<script>` tags with no module system, which is what
-lets the page run from `file://`.
+Move-tree node ids are deterministic (derived from the SAN path), so progress keys
+stay stable across reloads and preset updates.
 
 ## Tests
 
-```
-npm test
+```bash
+npm run validate   # replays every preset SAN line through chess.js (must be legal AND canonical)
+npm run smoke      # Playwright end-to-end: drills a full line, wrong-move reset, hints, builder round-trip, mobile
+npm test           # validate + build + smoke
 ```
 
-- `test:perft` — move generation against the five standard perft positions
-  (startpos to depth 4, Kiwipete to depth 3, and three edge-case positions)
-- `test:book` — every variation replayed through the engine
-- `test:trainer` — all 77 variations drilled to completion from both sides,
-  plus wrong-move rejection, hint escalation, take-backs, and transpositions
-- `test:ui` — drives the real page in Chromium: drag-and-drop, click-to-move,
-  the promotion picker, en passant, castling, both themes, and mobile layout
+The smoke test needs a Chromium build (`PLAYWRIGHT_BROWSERS_PATH` or a system
+Chromium); `validate` and `build` are plain Node.
 
-`test:ui` needs Playwright and a Chromium build; the other three are pure Node.
+---
+
+The previous vanilla-JS iteration of this trainer (own engine, no build step) is
+preserved unmodified in [`legacy/`](legacy/README.md).

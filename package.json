@@ -1,14 +1,36 @@
 {
   "name": "opening-trainer",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Drill chess opening repertoires move by move against a book opponent.",
+  "type": "module",
+  "description": "Memorize chess openings: drill preset lines or build your own repertoire, right in the browser.",
   "scripts": {
-    "test": "npm run test:perft && npm run test:book && npm run test:trainer && npm run test:ui",
-    "test:perft": "node tools/perft.cjs",
-    "test:book": "node tools/validate-openings.cjs",
-    "test:trainer": "node tools/test-trainer.cjs",
-    "test:ui": "node tools/ui-test.mjs",
-    "start": "http-server -p 8080 -c-1 ."
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "validate": "node tools/validate-presets.mjs",
+    "smoke": "node tools/smoke.mjs",
+    "test": "npm run validate && npm run build && npm run smoke"
+  },
+  "dependencies": {
+    "canvas-confetti": "^1.9.3",
+    "chess.js": "^1.4.0",
+    "lucide-react": "^0.462.0",
+    "react": "^18.3.1",
+    "react-chessboard": "4.7.2",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/canvas-confetti": "^1.6.4",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "playwright": "^1.49.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
   }
 }

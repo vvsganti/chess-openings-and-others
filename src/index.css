@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+/*
+ * Opening Trainer design system.
+ * Dark, glassmorphic. See CONTRACTS.md "Design tokens" for the source values.
+ */
+@theme {
+  --color-charcoal: #312e2b;
+  --color-charcoal-deep: #272522;
+  --color-board-dark: #779556;
+  --color-board-light: #ebecd0;
+  --color-accent: #81b64c;
+  --color-accent-hover: #8fc65a;
+  --color-wrong: #e2574c;
+  --color-ink: #edebe9;
+  --color-ink-muted: #a29e9b;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-charcoal text-ink antialiased;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(129, 182, 76, 0.08), transparent 60%),
+      radial-gradient(ellipse 100% 80% at 50% 110%, rgba(0, 0, 0, 0.35), transparent 60%),
+      linear-gradient(180deg, var(--color-charcoal) 0%, var(--color-charcoal-deep) 100%);
+    background-attachment: fixed;
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif,
+      'Apple Color Emoji', 'Segoe UI Emoji';
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Thin, themed scrollbars (WebKit + Firefox). */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(237, 235, 233, 0.25) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: rgba(237, 235, 233, 0.18);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(237, 235, 233, 0.32);
+  }
+}
+
+@layer components {
+  .glass {
+    @apply rounded-2xl border border-white/10 bg-white/[0.04] shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-xl;
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+.animate-shake {
+  animation: shake 400ms ease-in-out;
+}
+
+@keyframes flash-green {
+  0% {
+    background-color: rgba(129, 182, 76, 0.55);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes flash-red {
+  0% {
+    background-color: rgba(226, 87, 76, 0.55);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.animate-flash-green {
+  animation: flash-green 500ms ease-out;
+}
+
+.animate-flash-red {
+  animation: flash-red 500ms ease-out;
+}
+
+@keyframes pulse-glyph {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.animate-pulse-glyph {
+  animation: pulse-glyph 1.4s ease-in-out infinite;
+}
