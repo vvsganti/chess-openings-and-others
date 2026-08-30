@@ -1,8 +1,9 @@
 name: Deploy to Cloudflare
 
+# Runs on demand only until the CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID
+# repository secrets exist; once they do, add a push trigger to deploy
+# automatically (see .github/workflows/pages.yml for the shape).
 on:
-  push:
-    branches: [main, claude/chess-opening-memorization-rnh1ut]
   workflow_dispatch:
 
 concurrency:
