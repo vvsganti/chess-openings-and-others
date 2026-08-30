@@ -5,7 +5,7 @@
  * all timing/sound/confetti side effects — this component only renders state
  * and dispatches actions.
  */
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FlipVertical2, Lightbulb, RotateCcw, SkipForward, X } from 'lucide-react';
 import type { Color, SquareName } from '../types';
 import { fenAfter, lastMoveOf, tryMove, verboseLine } from '../lib/chess';
@@ -40,6 +40,10 @@ export default function PracticeMode(): JSX.Element {
   const exitPractice = useAppStore((s) => s.exitPractice);
   const setViewPly = useAppStore((s) => s.setViewPly);
 
+  // Tracks whether ChessBoardWrapper's promotion-piece overlay is open, so
+  // Escape cancels the dialog instead of exiting the whole practice session.
+  const [promotionPending, setPromotionPending] = useState(false);
+
   const livePly = practice?.plyIndex ?? 0;
   const sanLength = practice?.san.length ?? 0;
   const userColor = practice?.userColor;
@@ -50,6 +54,7 @@ export default function PracticeMode(): JSX.Element {
 
     const onKeyDown = (event: KeyboardEvent): void => {
       if (isTypingTarget(event.target)) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       switch (event.key) {
         case 'h':
         case 'H':
@@ -82,7 +87,9 @@ export default function PracticeMode(): JSX.Element {
           break;
         }
         case 'Escape':
-          exitPractice();
+          // While the promotion overlay is open, Escape cancels the dialog
+          // (handled by ChessBoardWrapper itself) instead of exiting practice.
+          if (!promotionPending) exitPractice();
           break;
         default:
           break;
@@ -91,7 +98,18 @@ export default function PracticeMode(): JSX.Element {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [practice, viewPly, livePly, useHintAction, restartLine, nextLine, toggleFlip, exitPractice, setViewPly]);
+  }, [
+    practice,
+    viewPly,
+    livePly,
+    promotionPending,
+    useHintAction,
+    restartLine,
+    nextLine,
+    toggleFlip,
+    exitPractice,
+    setViewPly,
+  ]);
 
   const eco = useMemo(() => {
     if (!practice) return undefined;
@@ -110,12 +128,15 @@ export default function PracticeMode(): JSX.Element {
     return base;
   }, [practice, baseSans, viewPly]);
 
-  const lastMove = practice ? (practice.wrongMove ?? lastMoveOf(baseSans)) : null;
+  const lastMove = practice
+    ? ((viewPly === null ? practice.wrongMove : null) ?? lastMoveOf(baseSans))
+    : null;
+  const feedback = viewPly === null ? (practice?.feedback ?? null) : null;
 
   const expectedMove = useMemo(() => {
-    if (!practice || practice.status !== 'user-turn') return undefined;
+    if (!practice || practice.status !== 'user-turn' || viewPly !== null) return undefined;
     return verboseLine(practice.san)[practice.plyIndex];
-  }, [practice]);
+  }, [practice, viewPly]);
 
   const hintSquares: SquareName[] | null = useMemo(() => {
     if (!practice || !expectedMove) return null;
@@ -124,7 +145,9 @@ export default function PracticeMode(): JSX.Element {
     return null;
   }, [practice, expectedMove]);
 
-  const interactive = practice ? practice.status === 'user-turn' && viewPly === null : false;
+  const interactive = practice
+    ? practice.status === 'user-turn' && viewPly === null && !practice.wrongMove
+    : false;
   const orientation: Color = practice ? (practice.flipped ? opposite(practice.userColor) : practice.userColor) : 'w';
 
   const teachingNote = useMemo(() => {
@@ -177,10 +200,12 @@ export default function PracticeMode(): JSX.Element {
           fen={fen}
           orientation={orientation}
           lastMove={lastMove}
-          feedback={practice.feedback}
+          feedback={feedback}
           hintSquares={hintSquares}
           interactive={interactive}
           onMove={attemptMove}
+          onPromotionPendingChange={setPromotionPending}
+          shakeKey={practice.wrongCount}
         />
 
         <div className="flex flex-wrap items-center justify-center gap-2">

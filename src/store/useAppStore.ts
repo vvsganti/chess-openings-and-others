@@ -443,7 +443,7 @@ export const useAppStore = create<AppState>()((set, get) => {
 
     useHint: () => {
       const practice = get().practice;
-      if (!practice || practice.status !== 'user-turn') return;
+      if (!practice || practice.status !== 'user-turn' || get().viewPly !== null) return;
       const hintLevel: 0 | 1 | 2 = practice.hintLevel >= 2 ? 2 : ((practice.hintLevel + 1) as 0 | 1 | 2);
       set({ practice: { ...practice, hintLevel } });
     },
@@ -455,6 +455,14 @@ export const useAppStore = create<AppState>()((set, get) => {
       const gen = bumpGeneration();
       const status: PracticeStatus =
         sideToMoveAtPly(0) === practice.userColor ? 'user-turn' : 'opponent-turn';
+
+      const key = lineKey(practice.openingId, practice.variationId);
+      const progress = get().progress;
+      const stats = progress.lines[key] ?? emptyLineStats();
+      const newProgress: UserProgress = {
+        ...progress,
+        lines: { ...progress.lines, [key]: { ...stats, attempts: stats.attempts + 1 } },
+      };
 
       set({
         practice: {
@@ -468,7 +476,9 @@ export const useAppStore = create<AppState>()((set, get) => {
           correctCount: 0,
         },
         viewPly: null,
+        progress: newProgress,
       });
+      persistProgress(newProgress);
 
       if (status === 'opponent-turn') {
         window.setTimeout(() => applyOpponentMove(gen), 600);

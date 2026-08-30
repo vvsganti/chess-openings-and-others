@@ -7,6 +7,8 @@ Built with React 18 + TypeScript (Vite), `chess.js`, `react-chessboard`, Zustand
 Tailwind CSS v4, in a dark glassmorphic theme. Everything runs client-side; your
 repertoires and progress persist in LocalStorage.
 
+![Practice mode](docs/screenshot.png)
+
 ## Running it
 
 ```bash

@@ -6,7 +6,12 @@ export interface MoveListProps {
   annotations?: (string | undefined)[];
   /** Number of plies actually reached/live (styled solid); only these are rendered. */
   currentPly: number;
-  /** Highlighted/selected ply (viewPly ?? currentPly). */
+  /**
+   * Ply COUNT of the displayed position (viewPly ?? currentPly) — i.e. the
+   * position shown is "after `selectedPly` plies". The pill that gets
+   * highlighted is therefore the move at 0-based index `selectedPly - 1`
+   * (the move that produced the displayed position), not `selectedPly`.
+   */
   selectedPly: number;
   onSelectPly?: (ply: number) => void;
   /** default true: header with a ChevronDown toggle. */
@@ -115,7 +120,7 @@ export default function MoveList({
                   <PlyPill
                     san={sans[pair.white]}
                     ply={pair.white}
-                    selected={selectedPly === pair.white}
+                    selected={selectedPly - 1 === pair.white}
                     annotation={annotations?.[pair.white]}
                     onSelectPly={onSelectPly}
                   />
@@ -124,7 +129,7 @@ export default function MoveList({
                   <PlyPill
                     san={sans[pair.black]}
                     ply={pair.black}
-                    selected={selectedPly === pair.black}
+                    selected={selectedPly - 1 === pair.black}
                     annotation={annotations?.[pair.black]}
                     onSelectPly={onSelectPly}
                   />

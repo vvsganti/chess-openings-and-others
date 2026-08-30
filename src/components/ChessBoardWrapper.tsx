@@ -21,6 +21,10 @@ export interface ChessBoardWrapperProps {
   interactive: boolean;
   /** Return false → snap the piece back. Called for drags AND click-moves. */
   onMove?: (move: MoveCoords) => boolean;
+  /** Fired whenever the promotion-piece overlay opens/closes, so a parent can suppress its own Escape handling. */
+  onPromotionPendingChange?: (pending: boolean) => void;
+  /** Changes on every wrong attempt so the shake animation restarts even on back-to-back mistakes. */
+  shakeKey?: number;
 }
 
 type SquareStyle = Record<string, string | number>;
@@ -59,6 +63,8 @@ export default function ChessBoardWrapper({
   hintSquares = null,
   interactive,
   onMove,
+  onPromotionPendingChange,
+  shakeKey,
 }: ChessBoardWrapperProps): JSX.Element {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [boardWidth, setBoardWidth] = useState(MIN_BOARD_WIDTH);
@@ -70,6 +76,26 @@ export default function ChessBoardWrapper({
     setSelected(null);
     setPendingPromotion(null);
   }, [fen, interactive]);
+
+  // Let a parent (e.g. PracticeMode) know the promotion overlay is open, so it can
+  // suppress its own Escape-to-exit handling while this dialog owns the keypress.
+  useEffect(() => {
+    onPromotionPendingChange?.(pendingPromotion !== null);
+  }, [pendingPromotion, onPromotionPendingChange]);
+
+  // Escape cancels the promotion overlay (standard dialog-cancel affordance) instead
+  // of leaking through to a parent's global Escape handler.
+  useEffect(() => {
+    if (!pendingPromotion) return undefined;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        setPendingPromotion(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pendingPromotion]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -171,10 +197,10 @@ export default function ChessBoardWrapper({
     }
 
     if (feedback && lastMove) {
-      const color = feedback === 'correct' ? 'rgba(129,182,76,.55)' : 'rgba(226,87,76,.55)';
+      const animation = feedback === 'correct' ? 'flash-green 500ms ease-out' : 'flash-red 500ms ease-out';
       applyLayer(styles, {
-        [lastMove.from]: { backgroundColor: color },
-        [lastMove.to]: { backgroundColor: color },
+        [lastMove.from]: { animation },
+        [lastMove.to]: { animation },
       });
     }
 
@@ -187,7 +213,10 @@ export default function ChessBoardWrapper({
   return (
     <div ref={containerRef} className="relative mx-auto w-full max-w-[min(92vw,640px)] aspect-square">
       <style>{HINT_PULSE_STYLE}</style>
-      <div className={feedback === 'wrong' ? 'h-full w-full animate-shake' : 'h-full w-full'}>
+      <div
+        key={feedback === 'wrong' ? shakeKey : undefined}
+        className={feedback === 'wrong' ? 'h-full w-full animate-shake' : 'h-full w-full'}
+      >
         <Chessboard
           id="main-board"
           position={fen}
@@ -197,8 +226,8 @@ export default function ChessBoardWrapper({
           onPromotionCheck={() => false}
           boardOrientation={orientation === 'w' ? 'white' : 'black'}
           customSquareStyles={squareStyles}
-          customDarkSquareStyle={{ backgroundColor: '#779556' }}
-          customLightSquareStyle={{ backgroundColor: '#EBECD0' }}
+          customDarkSquareStyle={{ backgroundColor: 'var(--color-board-dark)' }}
+          customLightSquareStyle={{ backgroundColor: 'var(--color-board-light)' }}
           customBoardStyle={{ borderRadius: '8px', boxShadow: '0 8px 32px rgba(0,0,0,0.35)' }}
           arePiecesDraggable={interactive}
           animationDuration={200}

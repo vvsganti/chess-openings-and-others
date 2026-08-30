@@ -78,6 +78,20 @@ export class LocalRepertoireStorage implements RepertoireStorage {
   }
 }
 
+/** Recursively checks that every node in a stored move tree has the minimal shape MoveNode consumers rely on. */
+function isLikelyMoveNodeTree(value: unknown): boolean {
+  if (!Array.isArray(value)) return false;
+  return value.every((node) => {
+    if (typeof node !== 'object' || node === null) return false;
+    const candidate = node as Record<string, unknown>;
+    return (
+      typeof candidate.id === 'string' &&
+      typeof candidate.san === 'string' &&
+      isLikelyMoveNodeTree(candidate.children)
+    );
+  });
+}
+
 /** Minimal structural check — enough to avoid crashing on garbage, not a full validator. */
 function isLikelyOpening(value: unknown): value is Opening {
   if (typeof value !== 'object' || value === null) return false;
@@ -86,12 +100,19 @@ function isLikelyOpening(value: unknown): value is Opening {
     typeof candidate.id === 'string' &&
     typeof candidate.name === 'string' &&
     (candidate.color === 'w' || candidate.color === 'b') &&
-    Array.isArray(candidate.tree)
+    isLikelyMoveNodeTree(candidate.tree)
   );
 }
 
 function isLikelyProgress(value: unknown): value is UserProgress {
   if (typeof value !== 'object' || value === null) return false;
   const candidate = value as Record<string, unknown>;
-  return typeof candidate.lines === 'object' && candidate.lines !== null;
+  return (
+    typeof candidate.lines === 'object' &&
+    candidate.lines !== null &&
+    typeof candidate.totalCorrect === 'number' &&
+    typeof candidate.totalWrong === 'number' &&
+    typeof candidate.streak === 'number' &&
+    typeof candidate.bestStreak === 'number'
+  );
 }

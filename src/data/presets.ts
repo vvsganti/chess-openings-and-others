@@ -106,7 +106,7 @@ export const PRESET_LINES: Record<string, PresetLine[]> = {
       eco: 'C89',
       san: ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6', 'Ba4', 'Nf6', 'O-O', 'Be7', 'Re1', 'b5', 'Bb3', 'O-O', 'c3', 'd5', 'exd5', 'Nxd5', 'Nxe5', 'Nxe5', 'Rxe5', 'c6'],
       annotations: {
-        8: 'Castling completes development just before the Marshall break arrives.',
+        8: 'Castling completes development in the main line of the Closed Ruy Lopez.',
         15: '15...d5! is the Marshall pawn sacrifice, ripping open the centre for the initiative.',
         16: "White accepts; the coming attack against the king is Black's compensation.",
         21: 'Black burns a pawn for a raging attack on the white king. Theory runs very deep here.',
@@ -305,7 +305,6 @@ export const PRESET_LINES: Record<string, PresetLine[]> = {
       eco: 'E81',
       san: ['d4', 'Nf6', 'c4', 'g6', 'Nc3', 'Bg7', 'e4', 'd6', 'f3', 'O-O', 'Be3', 'e5', 'd5', 'Nh5'],
       annotations: {
-        6: 'White claims the full centre with pawns on c4, d4, and e4.',
         8: 'f3 shores up e4 and prepares g4, the hallmark of the Samisch.',
         11: '6...e5 challenges the centre before White can fully mobilise.',
         13: 'f3 shores up e4 and prepares g4 - White can castle either side, so Black must react precisely.',
@@ -327,8 +326,7 @@ export const PRESET_LINES: Record<string, PresetLine[]> = {
       eco: 'E76',
       san: ['d4', 'Nf6', 'c4', 'g6', 'Nc3', 'Bg7', 'e4', 'd6', 'f4', 'O-O', 'Nf3', 'c5', 'd5', 'e6'],
       annotations: {
-        6: 'White pushes a fourth pawn to e4, building a huge but potentially overextended centre.',
-        8: 'f4 grabs a fourth centre pawn, the most ambitious try against the KID.',
+        8: 'f4 grabs a fourth centre pawn, the most ambitious try against the KID, building a huge but potentially overextended centre.',
         11: 'Black strikes back immediately with ...c5, before the four-pawn centre can consolidate.',
         13: 'White grabs everything; Black strikes at once with ...c5 and ...e6 before the centre stabilises.',
       },
