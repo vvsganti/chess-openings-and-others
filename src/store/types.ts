@@ -105,6 +105,15 @@ export interface AppState {
   editOpening(id: string): void;
   /** Try a coordinate move at the cursor; returns false if illegal. Merges into the tree, advances the cursor, plays a sound. */
   builderPlayMove(move: MoveCoords): boolean;
+  /**
+   * Parse typed/pasted movetext and merge it into the draft tree — one
+   * variation per text line, tolerant of PGN noise (move numbers, comments,
+   * results). With fromCurrent, lines continue from the cursor position
+   * instead of the starting position. Returns the number of lines added and
+   * a human-readable error per rejected line; on success the cursor jumps to
+   * the end of the last added line.
+   */
+  builderImportLines(text: string, fromCurrent: boolean): { added: number; errors: string[] };
   /** Jump the cursor to a node-id path ([] = start position). */
   builderNavigateTo(path: string[]): void;
   /** Step the cursor back one ply (no-op at the root). */

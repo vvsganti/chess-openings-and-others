@@ -40,8 +40,11 @@ streaks and completions persist between sessions.
 **Builder** — "Create New Line" opens the repertoire builder: name the opening, pick
 your color, and simply play moves on the board — SAN is recorded automatically into a
 full move tree (shared prefixes merge, so one opening can hold many variations).
-Attach a note to any move, then save. Presets can be customized too: editing one
-clones it into your own copy.
+You can also type or paste moves directly: the "Add moves by text" box takes one
+variation per line in plain SAN or PGN movetext (move numbers, `{comments}` and
+results are ignored), validates every move, and merges the lines into the tree —
+optionally continuing from the current board position. Attach a note to any move,
+then save. Presets can be customized too: editing one clones it into your own copy.
 
 ### Shortcuts (practice)
 

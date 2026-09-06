@@ -127,3 +127,48 @@ export function movetext(sans: string[]): string {
   }
   return parts.join(' ');
 }
+
+/**
+ * Tokenize PGN-ish movetext into bare SAN tokens: strips [header] tags,
+ * {comments}, ;line-comments, $NAGs, move numbers (glued or not), game
+ * results, and !?-style annotation suffixes; normalizes 0-0 castling to O-O.
+ * Purely lexical — legality is checked separately (see canonicalizeLine).
+ */
+export function movetextToSans(text: string): string[] {
+  const stripped = text
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\{[^}]*\}/g, ' ')
+    .replace(/;[^\n]*/g, ' ')
+    .replace(/\$\d+/g, ' ');
+  const sans: string[] = [];
+  for (const raw of stripped.split(/\s+/)) {
+    if (!raw) continue;
+    let token = raw.replace(/^\d+\.+/, '').replace(/[!?]+$/, '');
+    if (!token || /^\.+$/.test(token)) continue;
+    if (token === '1-0' || token === '0-1' || token === '1/2-1/2' || token === '*') continue;
+    token = token.replace(/^0-0-0/, 'O-O-O').replace(/^0-0/, 'O-O');
+    sans.push(token);
+  }
+  return sans;
+}
+
+/**
+ * Replay `sans` from the position reached by `prefix` (which must be legal),
+ * canonicalizing each move to the SAN chess.js produces. Returns the
+ * canonical line, or the index and token of the first illegal move.
+ */
+export function canonicalizeLine(
+  prefix: string[],
+  sans: string[]
+): { ok: true; sans: string[] } | { ok: false; index: number; token: string } {
+  const chess = new Chess(fenAfter(prefix));
+  const canonical: string[] = [];
+  for (let i = 0; i < sans.length; i++) {
+    try {
+      canonical.push(chess.move(sans[i]).san);
+    } catch {
+      return { ok: false, index: i, token: sans[i] };
+    }
+  }
+  return { ok: true, sans: canonical };
+}

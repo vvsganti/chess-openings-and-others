@@ -84,6 +84,12 @@ export function lastMoveOf(sans: string[]): { from: SquareName; to: SquareName }
 
 /** "1. e4 e5 2. Nf3 …" — numbered PGN-ish movetext for a SAN line (no headers). */
 export function movetext(sans: string[]): string;
+
+/** Lexer for typed/pasted movetext: strips [headers], {comments}, ;comments, $NAGs, move numbers, results, !? suffixes; normalizes 0-0→O-O. */
+export function movetextToSans(text: string): string[];
+
+/** Replay `sans` from the position after `prefix`, canonicalizing each SAN; reports the first illegal token. */
+export function canonicalizeLine(prefix: string[], sans: string[]): { ok: true; sans: string[] } | { ok: false; index: number; token: string };
 ```
 
 ## 2. `src/lib/tree.ts` — move-tree operations (pure, immutable)

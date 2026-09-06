@@ -386,6 +386,36 @@ async function main() {
     });
 
     // ---------------------------------------------------------------
+    // 8b. Builder text import: add whole lines by typing/pasting SAN.
+    // ---------------------------------------------------------------
+    await scenario('8b. builder: add lines by text (valid + illegal)', async () => {
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => document.body.innerText.includes('My repertoires'), null, { timeout: 10000 });
+      const card = cardByName(page, 'Smoke Test Line');
+      await card.waitFor({ state: 'visible', timeout: 5000 });
+      await card.getByRole('button', { name: /^edit$/i }).first().click();
+
+      const importBox = page.locator('#builder-import');
+      await importBox.waitFor({ state: 'visible', timeout: 5000 });
+      await importBox.fill('1. d4 d5 2. c4 e6 {QGD}\n1.d4 Nf6 2.c4 g6');
+      await page.getByRole('button', { name: /add lines/i }).click();
+      await page.waitForFunction(() => document.body.innerText.includes('Added 2 lines'), null, { timeout: 3000 });
+      const bodyText = await page.locator('body').innerText();
+      if (!bodyText.includes('3 variations')) throw new Error('expected 3 variations after text import');
+
+      // An illegal continuation is rejected with a per-line error.
+      await importBox.fill('1. e4 e4');
+      await page.getByRole('button', { name: /add lines/i }).click();
+      await page.waitForFunction(() => /not a legal move/.test(document.body.innerText), null, { timeout: 3000 });
+      const afterIllegal = await page.locator('body').innerText();
+      if (!afterIllegal.includes('3 variations')) throw new Error('illegal line must not add a variation');
+
+      await page.getByRole('button', { name: /^save$/i }).click();
+      await page.waitForFunction(() => document.body.innerText.includes('Saved'), null, { timeout: 3000 });
+      return 'text import added 2 variations, rejected the illegal line, saved';
+    });
+
+    // ---------------------------------------------------------------
     // 9. Mobile viewport: board renders and fits; controls reachable.
     // ---------------------------------------------------------------
     await scenario('9. mobile viewport (390x844): board fits, controls reachable', async () => {

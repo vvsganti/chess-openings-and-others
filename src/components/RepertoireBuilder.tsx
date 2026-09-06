@@ -6,7 +6,7 @@
  * user intent to the store's `builder*` actions.
  */
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Check, Copy, LogOut, Save, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, Copy, ListPlus, LogOut, Save, Trash2 } from 'lucide-react';
 import type { Color } from '../types';
 import { fenAfter, lastMoveOf, movetext } from '../lib/chess';
 import { annotationsAlongPath, childrenAtPath, countVariations, nodeAtPath, sansAlongPath } from '../lib/tree';
@@ -30,9 +30,14 @@ export default function RepertoireBuilder(): JSX.Element | null {
   const saveBuilder = useAppStore((s) => s.saveBuilder);
   const exitBuilder = useAppStore((s) => s.exitBuilder);
 
+  const builderImportLines = useAppStore((s) => s.builderImportLines);
+
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [importText, setImportText] = useState('');
+  const [importFromCurrent, setImportFromCurrent] = useState(false);
+  const [importResult, setImportResult] = useState<{ added: number; errors: string[] } | null>(null);
 
   const path = builder?.path ?? [];
   const pathKey = path.join('|');
@@ -219,6 +224,64 @@ export default function RepertoireBuilder(): JSX.Element | null {
                   {child.san}
                 </button>
               ))}
+            </div>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="builder-import" className="mb-1.5 block text-sm font-medium text-ink-muted">
+            Add moves by text
+          </label>
+          <textarea
+            id="builder-import"
+            value={importText}
+            onChange={(event) => {
+              setImportText(event.target.value);
+              setImportResult(null);
+            }}
+            rows={3}
+            placeholder={'1. e4 e5 2. Nf3 Nc6 3. Bb5 a6\nOne variation per line — plain moves or pasted PGN movetext'}
+            className="w-full resize-y rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 font-mono text-sm text-ink outline-none transition-colors placeholder:font-sans placeholder:text-ink-muted/60 focus:border-accent"
+          />
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                const result = builderImportLines(importText, importFromCurrent);
+                setImportResult(result);
+                if (result.added > 0 && result.errors.length === 0) setImportText('');
+              }}
+              disabled={importText.trim().length === 0}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3.5 py-2 text-sm text-ink-muted transition-colors hover:bg-white/5 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ListPlus size={15} />
+              Add lines
+            </button>
+            <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink-muted">
+              <input
+                type="checkbox"
+                checked={importFromCurrent}
+                onChange={(event) => setImportFromCurrent(event.target.checked)}
+                className="h-4 w-4 rounded accent-accent"
+              />
+              Continue from current position
+            </label>
+          </div>
+          {importResult && (
+            <div className="mt-2 space-y-1 text-sm">
+              {importResult.added > 0 && (
+                <p className="text-accent">
+                  Added {importResult.added} {importResult.added === 1 ? 'line' : 'lines'} to the tree.
+                </p>
+              )}
+              {importResult.errors.map((error) => (
+                <p key={error} className="text-wrong">
+                  {error}
+                </p>
+              ))}
+              {importResult.added === 0 && importResult.errors.length === 0 && (
+                <p className="text-ink-muted">No moves found in the text.</p>
+              )}
             </div>
           )}
         </div>

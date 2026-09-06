@@ -16,7 +16,7 @@ import { emptyProgress, lineKey } from '../types';
 import type { AppState, BuilderState, PracticeState, PracticeStatus } from './types';
 import { PRESET_OPENINGS } from '../data/presets';
 import { storage } from '../storage';
-import { fenAfter, sanEquals, tryMove, verboseLine } from '../lib/chess';
+import { canonicalizeLine, fenAfter, movetextToSans, sanEquals, tryMove, verboseLine } from '../lib/chess';
 import { addMove, deleteAt, enumerateVariations, sansAlongPath, setAnnotation } from '../lib/tree';
 import { playSound, soundForMove } from '../lib/moveSoundHandler';
 import { celebrate } from '../lib/celebrate';
@@ -230,6 +230,40 @@ export const useAppStore = create<AppState>()((set, get) => {
       set({ builder: { ...builder, tree, path, dirty: true } });
       playSound(soundForMove(result.move, { check: sanIsCheck(result.san) }));
       return true;
+    },
+
+    builderImportLines: (text, fromCurrent) => {
+      const builder = get().builder;
+      if (!builder) return { added: 0, errors: [] };
+
+      const basePath = fromCurrent ? builder.path : [];
+      const prefix = fromCurrent ? sansAlongPath(builder.tree, builder.path) : [];
+      const lines = text.split(/\r?\n/);
+      const errors: string[] = [];
+      let tree = builder.tree;
+      let lastPath = builder.path;
+      let added = 0;
+
+      for (let i = 0; i < lines.length; i++) {
+        const tokens = movetextToSans(lines[i]);
+        if (tokens.length === 0) continue;
+        const result = canonicalizeLine(prefix, tokens);
+        if (!result.ok) {
+          const moveNumber = Math.floor((prefix.length + result.index) / 2) + 1;
+          errors.push(`Line ${i + 1}: "${result.token}" is not a legal move (around move ${moveNumber}).`);
+          continue;
+        }
+        let path = basePath;
+        for (const san of result.sans) ({ tree, path } = addMove(tree, path, san));
+        lastPath = path;
+        added += 1;
+      }
+
+      if (added > 0) {
+        set({ builder: { ...builder, tree, path: lastPath, dirty: true } });
+        playSound('move');
+      }
+      return { added, errors };
     },
 
     builderNavigateTo: (path) => {
